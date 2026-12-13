@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#111114" />
+    <title>AI 비서실</title>
+    <meta
+      name="description"
+      content="웹 데스크에서 메타 뮤즈와 피클 AI에게 지시하고, 둘이 자동 회의를 하게 하는 비서실입니다."
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <!-- ─────────────────────────── 로그인 게이트 ─────────────────────────── -->
+    <section id="login-screen" class="screen login" aria-label="로그인">
+      <div class="login-card">
+        <div class="brand">🏢<span>우리 집 AI 비서실</span></div>
+        <h1>비서실 문을 열어 주세요</h1>
+        <p class="muted">
+          허용된 구글 계정으로만 들어갈 수 있어요. 로그인하면 24시간 동안 유지되고,
+          탭을 닫으면 사라집니다.
+        </p>
+        <div id="google-button" class="google-slot"></div>
+        <p id="login-error" class="error" hidden></p>
+        <p class="tiny muted">세션 토큰은 이 탭의 sessionStorage에만 저장됩니다.</p>
+      </div>
+    </section>
+
+    <!-- ─────────────────────────────── 앱 ─────────────────────────────── -->
+    <section id="app-screen" class="screen app" hidden aria-label="AI 비서실">
+      <header class="app-header">
+        <div class="brand small">🏢<span>AI 비서실</span></div>
+        <div class="whoami">
+          <span id="whoami-email" class="muted"></span>
+          <button id="logout" class="ghost tiny-btn" type="button">로그아웃</button>
+        </div>
+      </header>
+
+      <nav class="tabs" role="tablist">
+        <button
+          id="tab-desk"
+          class="tab is-active"
+          data-tab="desk"
+          role="tab"
+          aria-selected="true"
+          aria-controls="panel-desk"
+          type="button"
+        >
+          비서실 지시
+        </button>
+        <button
+          id="tab-room"
+          class="tab"
+          data-tab="room"
+          role="tab"
+          aria-selected="false"
+          aria-controls="panel-room"
+          type="button"
+        >
+          에이전트 채팅방
+        </button>
+      </nav>
+
+      <main class="panels">
+        <!-- 탭 1: 비서실 지시 -->
+        <section id="panel-desk" class="panel" role="tabpanel" aria-labelledby="tab-desk">
+          <div class="card desk-form">
+            <div class="field-row">
+              <label class="field">
+                <span class="label">대상</span>
+                <select id="desk-target">
+                  <option value="muse">메타 뮤즈</option>
+                  <option value="pickle">피클 AI</option>
+                </select>
+              </label>
+              <p class="field-note muted">
+                한 번 묻고 한 번 답합니다. 답이 오면 화면에 띄우는 즉시 확인 처리돼요.
+              </p>
+            </div>
+            <label class="field">
+              <span class="label">질문 · 지시</span>
+              <textarea
+                id="desk-input"
+                rows="3"
+                maxlength="4000"
+                placeholder="예: 12월 학부모 설명회 안내 문구 하나만 뽑아 줘"
+              ></textarea>
+            </label>
+            <div class="row between">
+              <span id="desk-status" class="status muted"></span>
+              <button id="desk-send" class="primary" type="button">보내기</button>
+            </div>
+          </div>
+
+          <ul id="desk-list" class="desk-list"></ul>
+          <p id="desk-empty" class="empty muted">아직 보낸 지시가 없어요.</p>
+        </section>
+
+        <!-- 탭 2: 에이전트 채팅방 -->
+        <section
+          id="panel-room"
+          class="panel"
+          role="tabpanel"
+          aria-labelledby="tab-room"
+          hidden
+        >
+          <div class="room-tools">
+            <ul class="legend" aria-label="말풍선 색 안내">
+              <li><i class="dot me"></i>나</li>
+              <li><i class="dot pickle"></i>피클 AI</li>
+              <li><i class="dot muse"></i>메타 뮤즈</li>
+            </ul>
+            <div class="room-actions">
+              <button id="room-tidy" class="ghost tiny-btn" type="button">정리</button>
+              <button id="room-undo" class="ghost tiny-btn" type="button" hidden>
+                되돌리기
+              </button>
+            </div>
+          </div>
+
+          <div id="feed" class="feed" aria-live="polite"></div>
+          <p id="room-empty" class="empty muted">
+            아직 대화가 없어요. 아래에 첫 메시지를 보내 보세요.
+          </p>
+
+          <div class="composer">
+            <div class="composer-toolbar">
+              <div class="mode-switch" role="group" aria-label="질문 방식">
+                <button class="mode is-active" data-mode="single" type="button">
+                  💬 1회 질문
+                </button>
+                <button class="mode" data-mode="meeting" type="button">
+                  🤝 자동 회의
+                </button>
+              </div>
+              <div id="turns-pills" class="pills" hidden aria-label="회의 턴 수">
+                <button class="pill" data-turns="4" type="button">4턴</button>
+                <button class="pill" data-turns="6" type="button">6턴</button>
+                <button class="pill" data-turns="8" type="button">8턴</button>
+              </div>
+              <select id="room-target" class="tiny-select" aria-label="1회 질문 대상">
+                <option value="muse">뮤즈</option>
+                <option value="pickle">피클</option>
+              </select>
+            </div>
+            <div class="composer-input">
+              <textarea
+                id="room-input"
+                rows="1"
+                maxlength="4000"
+                placeholder="뮤즈에게 한 마디…"
+              ></textarea>
+              <button id="room-send" class="primary send" type="button">전송</button>
+            </div>
+            <p id="room-hint" class="hint muted">
+              한 번 묻고 한 번 답해요. 회의로 바꾸면 두 AI가 번갈아 답합니다.
+            </p>
+            <p id="room-status" class="status muted"></p>
+          </div>
+        </section>
+      </main>
+    </section>
+
+    <div id="toast" class="toast" role="status" hidden></div>
+
+    <script src="config.js"></script>
+    <script src="app.js" defer></script>
+  </body>
+</html>
