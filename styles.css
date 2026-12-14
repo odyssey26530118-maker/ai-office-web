@@ -15,6 +15,9 @@
   --codex-bg: #e9f1ff;
   --ollama-line: #b8b2a6;
   --ollama-bg: #f5f2ea;
+  --gpt-line: #48505f;
+  --gpt-bg: #1f2430;
+  --gpt-ink: #f4f6fb;
   --ink: #14151a;
   --ink-soft: #3a3d46;
   --muted: #6b7280;
@@ -419,6 +422,11 @@ button.ghost {
   background: var(--ollama-bg);
 }
 
+.desk-item[data-source="gpt"] .a {
+  background: var(--gpt-bg);
+  color: var(--gpt-ink);
+}
+
 .chip {
   display: inline-flex;
   align-items: center;
@@ -518,6 +526,10 @@ button.ghost {
 
 .dot.ollama {
   background: var(--ollama-line);
+}
+
+.dot.gpt {
+  background: var(--gpt-line);
 }
 
 .room-actions {
@@ -623,6 +635,13 @@ button.ghost {
 .bubble-row.ollama .bubble {
   background: var(--ollama-bg);
   border-color: #d9d3c4;
+  border-bottom-left-radius: 5px;
+}
+
+.bubble-row.gpt .bubble {
+  background: var(--gpt-bg);
+  color: var(--gpt-ink);
+  border-color: #2b3240;
   border-bottom-left-radius: 5px;
 }
 

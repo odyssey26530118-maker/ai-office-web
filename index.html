@@ -7,7 +7,7 @@
     <title>AI 비서실</title>
     <meta
       name="description"
-      content="웹 데스크에서 메타 뮤즈·피클 AI와 안티그래비티·클로드 코드·코덱스·올라마에게 지시하고, 뮤즈와 피클이 자동 회의를 하게 하는 비서실입니다."
+      content="웹 데스크에서 메타 뮤즈·피클 AI와 안티그래비티·클로드 코드·코덱스·올라마·지피티에게 지시하고, 뮤즈와 피클이 자동 회의를 하게 하는 비서실입니다."
     />
     <link rel="stylesheet" href="styles.css" />
   </head>
@@ -72,6 +72,7 @@
                 <select id="desk-target">
                   <option value="muse">메타 뮤즈</option>
                   <option value="pickle">피클 AI</option>
+                  <option value="gpt">지피티 (GPT)</option>
                   <option value="antigravity">안티그래비티</option>
                   <option value="claude-code">클로드 코드</option>
                   <option value="codex">코덱스</option>
@@ -113,6 +114,7 @@
             <ul class="legend" aria-label="말풍선 색 안내">
               <li><i class="dot me"></i>나</li>
               <li><i class="dot pickle"></i>피클 AI</li>
+              <li><i class="dot gpt"></i>지피티</li>
               <li><i class="dot muse"></i>메타 뮤즈</li>
               <li><i class="dot antigravity"></i>안티그래비티</li>
               <li><i class="dot claude-code"></i>클로드 코드</li>
@@ -150,6 +152,7 @@
               <select id="room-target" class="tiny-select" aria-label="1회 질문 대상">
                 <option value="muse">뮤즈</option>
                 <option value="pickle">피클</option>
+                <option value="gpt">지피티</option>
                 <option value="antigravity">안티그래비티</option>
                 <option value="claude-code">클로드 코드</option>
                 <option value="codex">코덱스</option>
