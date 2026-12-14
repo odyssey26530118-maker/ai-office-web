@@ -18,6 +18,7 @@
 
   const DESK_POLL_MS = 25000; // 지시 탭: 25초 폴링
   const ROOM_POLL_MS = 28000; // 채팅방: 28초 피드 동기화
+  const USAGE_POLL_MS = 60000; // 사용량: 60초마다 새로 읽기
   const TURN_CHOICES = [4, 6, 8];
 
   const state = {
@@ -26,14 +27,17 @@
     tab: "desk",
     desk: [],
     feed: [],
+    usage: null,
+    usageError: "",
     tidy: false,
     mode: "single",
     turns: 4,
-    timers: { desk: null, room: null },
+    timers: { desk: null, room: null, usage: null },
   };
 
   let deskInFlight = false;
   let roomInFlight = false;
+  let usageInFlight = false;
 
   // ───────────────────────────── 작은 도우미 ─────────────────────────────
   const $ = (id) => document.getElementById(id);
@@ -88,6 +92,64 @@
 
   function speaker(source) {
     return SPEAKERS[source] || SPEAKERS.web;
+  }
+
+  /** 사용량 카드 한 장의 이름·아이콘(서버의 agent 값 기준) */
+  const AI_CARDS = {
+    claude: { name: "클로드", avatar: "🧡" },
+    codex: { name: "지피티 · 코덱스", avatar: "⌨️" },
+    gemini: { name: "제미나이 · 안티그래비티", avatar: "🛰️" },
+    ollama: { name: "올라마", avatar: "🦙" },
+    pickle: { name: "피클", avatar: "🥒" },
+  };
+
+  const USAGE_STATUS = {
+    ok: "정상",
+    local_unlimited: "로컬 무제한",
+    needs_login: "로그인 필요",
+    not_installed: "설치 안 됨",
+    offline: "꺼져 있음",
+    error: "오류",
+    unknown: "확인 중",
+    no_data: "PC 동기화 전",
+  };
+
+  /** 보고가 아직 없을 때, 그 카드를 어떻게 채우는지 한 줄로 알려 줍니다. */
+  const USAGE_EMPTY_HINT = {
+    claude: "PC에서 `claude`로 한 번 로그인하면 사용량이 채워집니다.",
+    codex: "PC에서 `codex`로 한 번 로그인하면 사용량이 채워집니다.",
+    gemini: "PC에서 `gemini`(또는 안티그래비티)로 로그인하면 상태가 채워집니다.",
+    ollama: "PC에서 올라마를 켜 두면 설치한 모델이 나옵니다.",
+    pickle: "PC 워커가 한 번 보고하면 플랜까지 표시됩니다.",
+  };
+
+  function pct(value) {
+    if (typeof value !== "number" || !Number.isFinite(value)) return "–";
+    return `${Math.round(value)}%`;
+  }
+
+  function levelOf(value) {
+    if (typeof value !== "number" || !Number.isFinite(value)) return "";
+    if (value >= 90) return "bad";
+    if (value >= 70) return "warn";
+    return "";
+  }
+
+  function ageText(seconds) {
+    if (typeof seconds !== "number" || !Number.isFinite(seconds) || seconds < 0) return "–";
+    if (seconds < 60) return "방금";
+    if (seconds < 3600) return `${Math.floor(seconds / 60)}분 전`;
+    if (seconds < 86400) return `${Math.floor(seconds / 3600)}시간 전`;
+    return `${Math.floor(seconds / 86400)}일 전`;
+  }
+
+  function clockOf(iso) {
+    if (!iso) return "";
+    const date = new Date(iso);
+    if (Number.isNaN(date.getTime())) return "";
+    const mm = String(date.getMonth() + 1).padStart(2, "0");
+    const dd = String(date.getDate()).padStart(2, "0");
+    return `${mm}/${dd} ${timeOf(iso)}`;
   }
 
   function speakerName(source) {
@@ -237,7 +299,7 @@
     showLoginError("");
 
     const savedTab = sessionStorage.getItem(TAB_KEY);
-    setTab(savedTab === "room" ? "room" : "desk");
+    setTab(savedTab === "room" || savedTab === "usage" ? savedTab : "desk");
 
     const savedMode = sessionStorage.getItem(MODE_KEY);
     setMode(savedMode === "meeting" ? "meeting" : "single");
@@ -254,20 +316,26 @@
     clearSession();
     state.desk = [];
     state.feed = [];
+    state.usage = null;
     showLogin("세션이 만료됐어요. 다시 로그인해 주세요.");
   }
 
   function stopTimers() {
     if (state.timers.desk) window.clearInterval(state.timers.desk);
     if (state.timers.room) window.clearInterval(state.timers.room);
+    if (state.timers.usage) window.clearInterval(state.timers.usage);
     state.timers.desk = null;
     state.timers.room = null;
+    state.timers.usage = null;
   }
 
   function startTimers() {
     stopTimers();
     state.timers.desk = window.setInterval(pollDesk, DESK_POLL_MS);
     state.timers.room = window.setInterval(syncRoom, ROOM_POLL_MS);
+    state.timers.usage = window.setInterval(() => {
+      if (state.tab === "usage") loadUsage();
+    }, USAGE_POLL_MS);
   }
 
   function setTab(tab) {
@@ -277,7 +345,7 @@
     } catch (err) {
       /* 무시 */
     }
-    ["desk", "room"].forEach((name) => {
+    ["desk", "room", "usage"].forEach((name) => {
       const on = name === tab;
       const button = $(`tab-${name}`);
       const panel = $(`panel-${name}`);
@@ -288,6 +356,7 @@
       if (panel) panel.hidden = !on;
     });
     if (tab === "room") syncRoom();
+    if (tab === "usage") loadUsage();
   }
 
   // ───────────────────────────── 구글 로그인 ─────────────────────────────
@@ -706,6 +775,167 @@
     }
   }
 
+  // ───────────────────────────── 탭 3: 사용량 ─────────────────────────────
+  async function loadUsage(options) {
+    const opts = options || {};
+    if (!state.session || (usageInFlight && !opts.force)) return;
+    usageInFlight = true;
+    const button = $("usage-refresh");
+    if (button) button.disabled = true;
+    if (opts.force) setText($("usage-status"), "새로 읽는 중…");
+    else if (!state.usage) setText($("usage-status"), "사용량을 불러오는 중…");
+    try {
+      const data = await api("/api/usage");
+      state.usage = data;
+      state.usageError = "";
+      renderUsage();
+      setText($("usage-status"), data.server_time ? `불러옴 · ${timeOf(data.server_time)}` : "");
+    } catch (err) {
+      if (err.status !== 401) {
+        state.usageError = err.message;
+        setText($("usage-status"), `불러오지 못했어요: ${err.message}`);
+        if (!state.usage) renderUsageEmpty(err.message);
+      }
+    } finally {
+      usageInFlight = false;
+      if (button) button.disabled = false;
+    }
+  }
+
+  function renderUsageEmpty(message) {
+    const grid = $("usage-grid");
+    grid.innerHTML = "";
+    const card = el("article", "ai-card is-empty");
+    card.append(el("h3", null, "사용량을 불러오지 못했어요"));
+    card.append(el("p", "ai-note", message || "잠시 뒤 새로고침을 눌러 주세요."));
+    grid.append(card);
+  }
+
+  /** 수집기가 보낸 안내문의 백틱(`)은 화면에서 글자로 보이지 않게 지웁니다. */
+  function plainNote(text) {
+    return String(text || "").replace(/`/g, "");
+  }
+
+  function limitRow(limit) {
+    const used = Math.max(0, Math.min(100, Number(limit.used_percent)));
+    const level = levelOf(used);
+    const row = el("div", "limit");
+
+    const top = el("div", "limit-top");
+    top.append(el("span", "limit-label", limit.label || "한도"));
+    top.append(el("span", `limit-value ${level}`.trim(), pct(used)));
+    row.append(top);
+
+    const bar = el("div", "bar");
+    const fill = el("i", level || null);
+    fill.style.width = `${used}%`;
+    bar.append(fill);
+    row.append(bar);
+
+    const bits = [];
+    if (typeof limit.remaining_percent === "number") {
+      bits.push(`남은 ${Math.round(limit.remaining_percent)}%`);
+    }
+    if (limit.reset_at) bits.push(`${clockOf(limit.reset_at)} 초기화`);
+    else if (limit.detail) bits.push(limit.detail);
+    if (bits.length) row.append(el("p", "limit-reset", bits.join(" · ")));
+    return row;
+  }
+
+  function usageCard(card) {
+    const meta = AI_CARDS[card.agent] || { name: card.label || card.agent, avatar: "•" };
+    const status = card.status || "unknown";
+    const node = el("article", "ai-card");
+    node.dataset.agent = card.agent;
+    node.dataset.status = status;
+    if (status === "no_data") node.classList.add("is-empty");
+
+    const head = el("div", "ai-card-head");
+    head.append(el("span", "ai-mark", meta.avatar));
+    const title = el("div", "ai-title");
+    title.append(el("h3", null, meta.name));
+    const sub = [card.plan, card.model].filter(Boolean).join(" · ");
+    title.append(
+      el("p", "ai-sub", sub || (status === "no_data" ? "아직 보고 없음" : "요금제 미확인"))
+    );
+    head.append(title);
+    head.append(el("span", `badge ${status}`, USAGE_STATUS[status] || status));
+    node.append(head);
+
+    const limits = (card.limits || []).filter(
+      (limit) => typeof limit.used_percent === "number" && Number.isFinite(limit.used_percent)
+    );
+    if (limits.length) {
+      const wrap = el("div", "ai-limits");
+      limits.forEach((limit) => wrap.append(limitRow(limit)));
+      node.append(wrap);
+    }
+
+    if (card.note) node.append(el("p", "ai-note", plainNote(card.note)));
+    if (status === "no_data") {
+      node.append(
+        el("p", "ai-note", USAGE_EMPTY_HINT[card.agent] || "PC 수집기가 아직 이 AI를 보고하지 않았습니다.")
+      );
+    }
+
+    const jobs = card.jobs || {};
+    const foot = el("div", "ai-foot");
+    const jobBox = el("span", null);
+    jobBox.append(document.createTextNode("릴레이 오늘 "));
+    jobBox.append(el("b", null, String(jobs.today == null ? 0 : jobs.today)));
+    jobBox.append(document.createTextNode("건 · 7일 "));
+    jobBox.append(el("b", null, String(jobs.week == null ? 0 : jobs.week)));
+    jobBox.append(document.createTextNode("건"));
+    foot.append(jobBox);
+    foot.append(
+      el("span", null, card.reported_at ? `동기화 ${ageText(card.age_seconds)}` : "동기화 전")
+    );
+    node.append(foot);
+    return node;
+  }
+
+  function renderUsage() {
+    const data = state.usage;
+    if (!data) return;
+    const summary = data.summary || {};
+    const total = summary.total_ais == null ? 5 : summary.total_ais;
+    setText($("stat-active"), `${summary.active_ais == null ? 0 : summary.active_ais} / ${total}`);
+    setText($("stat-jobs"), String(summary.jobs_today == null ? 0 : summary.jobs_today));
+    setText(
+      $("stat-sync"),
+      summary.last_sync ? ageText(summary.last_sync_age_seconds) : "–"
+    );
+
+    const grid = $("usage-grid");
+    grid.innerHTML = "";
+    (data.agents || []).forEach((card) => grid.append(usageCard(card)));
+
+    const parts = [];
+    const missing = summary.missing_tools || [];
+    if (missing.length) {
+      parts.push(
+        `아직 PC에서 값이 안 온 곳: ${missing
+          .map((agent) => (AI_CARDS[agent] || { name: agent }).name)
+          .join(", ")}`
+      );
+    }
+    const login = summary.needs_login || [];
+    if (login.length) {
+      parts.push(
+        `로그인이 필요한 곳: ${login
+          .map((agent) => (AI_CARDS[agent] || { name: agent }).name)
+          .join(", ")}`
+      );
+    }
+    const storeLimit = summary.store_limit || 0;
+    if (storeLimit) parts.push(`작업 수는 비서실에 남아 있는 최근 ${storeLimit}건 안에서 셉니다.`);
+    setText(
+      $("usage-note"),
+      parts.join(" · ") ||
+        "값은 PC 수집기가 실제로 읽은 것만 나옵니다. 숫자가 없는 카드는 그 도구가 알려주지 않았거나 아직 보고 전입니다."
+    );
+  }
+
   // ───────────────────────────── 입력창 ─────────────────────────────
   function resize(textarea) {
     if (!textarea) return;
@@ -723,8 +953,11 @@
       clearSession();
       state.desk = [];
       state.feed = [];
+      state.usage = null;
       showLogin("");
     });
+
+    $("usage-refresh").addEventListener("click", () => loadUsage({ force: true }));
 
     $("desk-send").addEventListener("click", sendDesk);
     $("desk-input").addEventListener("keydown", (event) => {
@@ -768,6 +1001,7 @@
     document.addEventListener("visibilitychange", () => {
       if (document.hidden || !state.session) return;
       if (state.tab === "room") syncRoom();
+      else if (state.tab === "usage") loadUsage();
       else pollDesk();
     });
   }

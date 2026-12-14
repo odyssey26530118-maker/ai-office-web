@@ -60,6 +60,17 @@
         >
           에이전트 채팅방
         </button>
+        <button
+          id="tab-usage"
+          class="tab"
+          data-tab="usage"
+          role="tab"
+          aria-selected="false"
+          aria-controls="panel-usage"
+          type="button"
+        >
+          📊 사용량
+        </button>
       </nav>
 
       <main class="panels">
@@ -173,6 +184,45 @@
             </p>
             <p id="room-status" class="status muted"></p>
           </div>
+        </section>
+
+        <!-- 탭 3: 사용량 -->
+        <section
+          id="panel-usage"
+          class="panel usage-panel"
+          role="tabpanel"
+          aria-labelledby="tab-usage"
+          hidden
+        >
+          <div class="usage-hero">
+            <div class="usage-hero-head">
+              <p class="usage-eyebrow">AI 사용량 · 한눈에</p>
+              <button id="usage-refresh" class="usage-refresh" type="button">
+                새로고침
+              </button>
+            </div>
+            <div class="usage-stats">
+              <div class="usage-stat">
+                <span id="stat-active" class="usage-stat-num">–</span>
+                <span class="usage-stat-label">지금 살아 있는 AI</span>
+              </div>
+              <div class="usage-stat">
+                <span id="stat-jobs" class="usage-stat-num">–</span>
+                <span class="usage-stat-label">오늘 비서실 작업</span>
+              </div>
+              <div class="usage-stat">
+                <span id="stat-sync" class="usage-stat-num small">–</span>
+                <span class="usage-stat-label">PC 마지막 동기화</span>
+              </div>
+            </div>
+          </div>
+
+          <div id="usage-grid" class="usage-grid"></div>
+          <p id="usage-note" class="usage-note muted">
+            값은 PC 수집기가 실제로 읽은 것만 나옵니다. 숫자가 없는 카드는 그 도구가
+            알려주지 않았거나, 아직 PC에서 한 번도 보고하지 않은 것입니다.
+          </p>
+          <p id="usage-status" class="status muted" role="status"></p>
         </section>
       </main>
     </section>

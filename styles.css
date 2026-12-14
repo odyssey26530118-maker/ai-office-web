@@ -173,7 +173,7 @@ p {
 
 .tabs {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(3, 1fr);
   gap: 6px;
   padding: 4px;
   background: #e9eaee;
@@ -855,6 +855,348 @@ button.send {
   box-shadow: var(--shadow);
 }
 
+/* ───────────────────────────── 사용량 탭 ─────────────────────────────
+   편집 디자인: 종이색 바탕 · 가는 괘선 · 크게 쓰는 숫자. 앱 안의 다른 화면과
+   구분되도록 어두운 요약 띠 하나에만 강한 대비를 몰아넣습니다. */
+.usage-panel {
+  gap: 14px;
+  padding-bottom: calc(26px + env(safe-area-inset-bottom, 0px));
+}
+
+.usage-hero {
+  background: #111114;
+  color: #f6f5f1;
+  border-radius: 18px;
+  padding: 17px 17px 15px;
+  display: grid;
+  gap: 14px;
+  box-shadow: 0 10px 26px rgba(10, 11, 14, 0.2);
+}
+
+.usage-hero-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.usage-eyebrow {
+  margin: 0;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: #a5a29a;
+}
+
+.usage-refresh {
+  appearance: none;
+  border: 1px solid rgba(255, 255, 255, 0.26);
+  background: rgba(255, 255, 255, 0.07);
+  color: #f6f5f1;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 7px 13px;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.usage-refresh[disabled] {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.usage-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.usage-stat {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.18);
+  padding-top: 9px;
+}
+
+.usage-stat-num {
+  font-size: 27px;
+  font-weight: 800;
+  line-height: 1.02;
+  letter-spacing: -0.045em;
+  font-variant-numeric: tabular-nums;
+}
+
+.usage-stat-num.small {
+  font-size: 17px;
+  letter-spacing: -0.02em;
+  line-height: 1.45;
+}
+
+.usage-stat-label {
+  font-size: 10.5px;
+  letter-spacing: 0.02em;
+  color: #a5a29a;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.usage-grid {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+
+.ai-card {
+  position: relative;
+  display: grid;
+  gap: 10px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 14px 14px 12px 16px;
+  overflow: hidden;
+  min-width: 0;
+}
+
+.ai-card::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 3px;
+  background: var(--ai-line, #14151a);
+}
+
+.ai-card[data-agent="claude"] {
+  --ai-line: #e07a52;
+  --ai-bg: #ffeee7;
+}
+
+.ai-card[data-agent="codex"] {
+  --ai-line: #3f6fd6;
+  --ai-bg: #e9f1ff;
+}
+
+.ai-card[data-agent="gemini"] {
+  --ai-line: #c08a1f;
+  --ai-bg: #fdf3da;
+}
+
+.ai-card[data-agent="ollama"] {
+  --ai-line: #8c8577;
+  --ai-bg: #f5f2ea;
+}
+
+.ai-card[data-agent="pickle"] {
+  --ai-line: #2f9e7f;
+  --ai-bg: #e6fbf4;
+}
+
+.ai-card.is-empty {
+  border-style: dashed;
+  background: #fbfaf7;
+}
+
+.ai-card-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  min-width: 0;
+}
+
+.ai-mark {
+  flex: 0 0 auto;
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  display: grid;
+  place-items: center;
+  font-size: 15px;
+  background: var(--ai-bg, #f2f2f4);
+  border: 1px solid var(--line);
+}
+
+.ai-title {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.ai-title h3 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.ai-sub {
+  margin: 1px 0 0;
+  font-size: 11.5px;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.badge {
+  flex: 0 0 auto;
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  padding: 4px 8px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  white-space: nowrap;
+}
+
+.badge.ok {
+  color: #0f6a4d;
+  background: #e7f6ef;
+  border-color: #bfe8d7;
+}
+
+.badge.local_unlimited {
+  color: #6b5310;
+  background: #fdf6d8;
+  border-color: #ecdfa4;
+}
+
+.badge.needs_login {
+  color: #8a4b00;
+  background: #fff2e0;
+  border-color: #f6d9b4;
+}
+
+.badge.not_installed,
+.badge.offline,
+.badge.error {
+  color: #7a1f18;
+  background: #fdeceb;
+  border-color: #f3c9c5;
+}
+
+.badge.no_data,
+.badge.unknown {
+  color: #5b5f6a;
+  background: #eef0f3;
+  border-color: #dfe2e8;
+}
+
+.ai-limits {
+  display: grid;
+  gap: 9px;
+}
+
+.limit {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.limit-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12px;
+}
+
+.limit-label {
+  font-weight: 700;
+  color: var(--ink-soft);
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.limit-value {
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  flex: 0 0 auto;
+  letter-spacing: -0.02em;
+}
+
+.limit-value.warn {
+  color: #a86412;
+}
+
+.limit-value.bad {
+  color: #b42318;
+}
+
+.bar {
+  height: 6px;
+  border-radius: 999px;
+  background: #edeae3;
+  overflow: hidden;
+}
+
+.bar i {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: #14151a;
+  transition: width 0.3s ease;
+}
+
+.bar i.warn {
+  background: #c07a14;
+}
+
+.bar i.bad {
+  background: #b42318;
+}
+
+.limit-reset {
+  margin: 0;
+  font-size: 11px;
+  color: var(--muted);
+  line-height: 1.35;
+}
+
+.ai-foot {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  border-top: 1px solid #f0eee8;
+  padding-top: 8px;
+  font-size: 11.5px;
+  color: var(--muted);
+}
+
+.ai-foot b {
+  color: var(--ink-soft);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.ai-note {
+  margin: 0;
+  font-size: 11.5px;
+  line-height: 1.45;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+.usage-note {
+  font-size: 11.5px;
+  line-height: 1.5;
+  margin: 0;
+}
+
+@media (min-width: 720px) {
+  .usage-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .usage-stat-num {
+    font-size: 32px;
+  }
+}
+
 /* ───────────────────────────── 좁은 화면 ───────────────────────────── */
 @media (max-width: 480px) {
   body {
@@ -885,6 +1227,29 @@ button.send {
 
   .tiny-select {
     margin-left: 0;
+  }
+
+  .tab {
+    font-size: 12.5px;
+    padding: 9px 4px;
+  }
+
+  .usage-hero {
+    padding: 15px 14px 13px;
+    border-radius: 16px;
+  }
+
+  .usage-stat-num {
+    font-size: 23px;
+  }
+
+  .usage-stat-num.small {
+    font-size: 15px;
+  }
+
+  .usage-stat-label {
+    font-size: 9.5px;
+    letter-spacing: 0;
   }
 
   h1 {
