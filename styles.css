@@ -13,6 +13,8 @@
   --claude-bg: #ffeee7;
   --codex-line: #a9c9ff;
   --codex-bg: #e9f1ff;
+  --ollama-line: #b8b2a6;
+  --ollama-bg: #f5f2ea;
   --ink: #14151a;
   --ink-soft: #3a3d46;
   --muted: #6b7280;
@@ -413,6 +415,10 @@ button.ghost {
   background: var(--codex-bg);
 }
 
+.desk-item[data-source="ollama"] .a {
+  background: var(--ollama-bg);
+}
+
 .chip {
   display: inline-flex;
   align-items: center;
@@ -508,6 +514,10 @@ button.ghost {
 
 .dot.codex {
   background: var(--codex-line);
+}
+
+.dot.ollama {
+  background: var(--ollama-line);
 }
 
 .room-actions {
@@ -607,6 +617,12 @@ button.ghost {
 .bubble-row.codex .bubble {
   background: var(--codex-bg);
   border-color: #c9dcff;
+  border-bottom-left-radius: 5px;
+}
+
+.bubble-row.ollama .bubble {
+  background: var(--ollama-bg);
+  border-color: #d9d3c4;
   border-bottom-left-radius: 5px;
 }
 

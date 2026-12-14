@@ -71,6 +71,7 @@
     antigravity: { key: "antigravity", name: "안티그래비티", avatar: "🛰️" },
     "claude-code": { key: "claude-code", name: "클로드 코드", avatar: "🧡" },
     codex: { key: "codex", name: "코덱스", avatar: "⌨️" },
+    ollama: { key: "ollama", name: "올라마", avatar: "🦙" },
   };
 
   /** 지시 대상 select의 짧은 이름 */
@@ -80,6 +81,7 @@
     antigravity: "안티그래비티",
     "claude-code": "클로드 코드",
     codex: "코덱스",
+    ollama: "올라마",
   };
 
   function speaker(source) {
