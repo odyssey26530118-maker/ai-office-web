@@ -7,6 +7,12 @@
   --pickle-bg: #e6fbf4;
   --muse-line: #c3b2ff;
   --muse-bg: #f0ebff;
+  --antigravity-line: #ffc670;
+  --antigravity-bg: #fff4e2;
+  --claude-line: #ffb59b;
+  --claude-bg: #ffeee7;
+  --codex-line: #a9c9ff;
+  --codex-bg: #e9f1ff;
   --ink: #14151a;
   --ink-soft: #3a3d46;
   --muted: #6b7280;
@@ -395,6 +401,18 @@ button.ghost {
   background: var(--pickle-bg);
 }
 
+.desk-item[data-source="antigravity"] .a {
+  background: var(--antigravity-bg);
+}
+
+.desk-item[data-source="claude-code"] .a {
+  background: var(--claude-bg);
+}
+
+.desk-item[data-source="codex"] .a {
+  background: var(--codex-bg);
+}
+
 .chip {
   display: inline-flex;
   align-items: center;
@@ -445,11 +463,13 @@ button.ghost {
 .legend {
   list-style: none;
   display: flex;
-  gap: 10px;
+  flex-wrap: wrap;
+  gap: 4px 10px;
   margin: 0;
   padding: 0;
   font-size: 11.5px;
   color: var(--muted);
+  min-width: 0;
 }
 
 .legend li {
@@ -476,6 +496,18 @@ button.ghost {
 
 .dot.muse {
   background: var(--muse-line);
+}
+
+.dot.antigravity {
+  background: var(--antigravity-line);
+}
+
+.dot.claude-code {
+  background: var(--claude-line);
+}
+
+.dot.codex {
+  background: var(--codex-line);
 }
 
 .room-actions {
@@ -557,6 +589,24 @@ button.ghost {
 .bubble-row.muse .bubble {
   background: var(--muse-bg);
   border-color: #d8ccff;
+  border-bottom-left-radius: 5px;
+}
+
+.bubble-row.antigravity .bubble {
+  background: var(--antigravity-bg);
+  border-color: #ffdca8;
+  border-bottom-left-radius: 5px;
+}
+
+.bubble-row.claude-code .bubble {
+  background: var(--claude-bg);
+  border-color: #ffcfc0;
+  border-bottom-left-radius: 5px;
+}
+
+.bubble-row.codex .bubble {
+  background: var(--codex-bg);
+  border-color: #c9dcff;
   border-bottom-left-radius: 5px;
 }
 

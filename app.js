@@ -62,8 +62,32 @@
     return `${hh}:${mm}`;
   }
 
+  /** 말하는 쪽 표: 서버 source → 색(키)·이름·아바타 */
+  const SPEAKERS = {
+    web: { key: "muse", name: "메타 뮤즈", avatar: "🎭" },
+    "agent-room": { key: "muse", name: "메타 뮤즈", avatar: "🎭" },
+    muse: { key: "muse", name: "메타 뮤즈", avatar: "🎭" },
+    pickle: { key: "pickle", name: "피클AI", avatar: "🥒" },
+    antigravity: { key: "antigravity", name: "안티그래비티", avatar: "🛰️" },
+    "claude-code": { key: "claude-code", name: "클로드 코드", avatar: "🧡" },
+    codex: { key: "codex", name: "코덱스", avatar: "⌨️" },
+  };
+
+  /** 지시 대상 select의 짧은 이름 */
+  const TARGET_LABEL = {
+    muse: "뮤즈",
+    pickle: "피클",
+    antigravity: "안티그래비티",
+    "claude-code": "클로드 코드",
+    codex: "코덱스",
+  };
+
+  function speaker(source) {
+    return SPEAKERS[source] || SPEAKERS.web;
+  }
+
   function speakerName(source) {
-    return source === "pickle" ? "피클AI" : "메타 뮤즈";
+    return speaker(source).name;
   }
 
   function isPlaceholder(value, marker) {
@@ -492,9 +516,9 @@
   }
 
   function aiRow(item, text, timeIso) {
-    const source = item.source === "pickle" ? "pickle" : "muse";
-    const row = el("div", `bubble-row ${source}`);
-    row.append(el("div", "avatar", source === "pickle" ? "🥒" : "🎭"));
+    const who = speaker(item.source);
+    const row = el("div", `bubble-row ${who.key}`);
+    row.append(el("div", "avatar", who.avatar));
 
     const wrap = el("div", "bubble-wrap");
     wrap.append(el("div", "name", speakerName(item.source)));
@@ -527,8 +551,9 @@
   }
 
   function typingRow(item) {
-    const row = el("div", `bubble-row ${item.source === "pickle" ? "pickle" : "muse"}`);
-    row.append(el("div", "avatar", item.source === "pickle" ? "🥒" : "🎭"));
+    const who = speaker(item.source);
+    const row = el("div", `bubble-row ${who.key}`);
+    row.append(el("div", "avatar", who.avatar));
     const wrap = el("div", "bubble-wrap");
     wrap.append(el("div", "name", speakerName(item.source)));
     const bubble = el("div", "bubble typing");
@@ -605,7 +630,8 @@
     if (state.mode === "meeting") {
       input.placeholder = "회의 주제나 첫 지시를 적어 주세요…";
     } else {
-      input.placeholder = $("room-target").value === "pickle" ? "피클에게 한 마디…" : "뮤즈에게 한 마디…";
+      const target = $("room-target").value;
+      input.placeholder = `${TARGET_LABEL[target] || "뮤즈"}에게 한 마디…`;
     }
   }
 
@@ -627,7 +653,7 @@
       $("room-hint"),
       state.mode === "meeting"
         ? "회의를 켜면 뮤즈가 먼저 답하고 피클이 이어받아요. 정한 턴 수만큼 주고받은 뒤 마지막 턴에서 끝납니다."
-        : "한 번 묻고 한 번 답해요. 회의로 바꾸면 두 AI가 번갈아 답합니다."
+        : "한 번 묻고 한 번 답해요. 회의로 바꾸면 뮤즈와 피클이 번갈아 답합니다."
     );
     updateRoomPlaceholder();
   }
