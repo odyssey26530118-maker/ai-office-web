@@ -73,6 +73,8 @@
     muse: { key: "muse", name: "메타 뮤즈", avatar: "🎭" },
     pickle: { key: "pickle", name: "피클AI", avatar: "🥒" },
     gpt: { key: "gpt", name: "지피티", avatar: "🤖" },
+    gemini: { key: "gemini", name: "제미나이", avatar: "✨" },
+    "claude-app": { key: "claude-app", name: "클로드 앱", avatar: "🧠" },
     antigravity: { key: "antigravity", name: "안티그래비티", avatar: "🛰️" },
     "claude-code": { key: "claude-code", name: "클로드 코드", avatar: "🧡" },
     codex: { key: "codex", name: "코덱스", avatar: "⌨️" },
@@ -83,6 +85,8 @@
   const TARGET_LABEL = {
     muse: "뮤즈",
     pickle: "피클",
+    gemini: "제미나이",
+    "claude-app": "클로드 앱",
     gpt: "지피티",
     antigravity: "안티그래비티",
     "claude-code": "클로드 코드",

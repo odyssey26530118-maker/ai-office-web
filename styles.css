@@ -15,6 +15,10 @@
   --codex-bg: #e9f1ff;
   --ollama-line: #b8b2a6;
   --ollama-bg: #f5f2ea;
+  --gemini-line: #7baaf7;
+  --gemini-bg: #e8f0fe;
+  --claude-app-line: #c9a182;
+  --claude-app-bg: #faf1e8;
   --gpt-line: #48505f;
   --gpt-bg: #1f2430;
   --gpt-ink: #f4f6fb;
@@ -528,6 +532,14 @@ button.ghost {
   background: var(--ollama-line);
 }
 
+.dot.gemini {
+  background: var(--gemini-line);
+}
+
+.dot.claude-app {
+  background: var(--claude-app-line);
+}
+
 .dot.gpt {
   background: var(--gpt-line);
 }
@@ -635,6 +647,18 @@ button.ghost {
 .bubble-row.ollama .bubble {
   background: var(--ollama-bg);
   border-color: #d9d3c4;
+  border-bottom-left-radius: 5px;
+}
+
+.bubble-row.gemini .bubble {
+  background: var(--gemini-bg);
+  border-color: #bcd3fb;
+  border-bottom-left-radius: 5px;
+}
+
+.bubble-row.claude-app .bubble {
+  background: var(--claude-app-bg);
+  border-color: #e6cdb8;
   border-bottom-left-radius: 5px;
 }
 
