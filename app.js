@@ -725,8 +725,8 @@
     setText(
       $("room-hint"),
       state.mode === "meeting"
-        ? "회의를 켜면 피클(루리)이 먼저 말하고 뮤즈가 이어받아요. 정한 턴 수만큼 주고받은 뒤 마지막 턴에서 끝납니다."
-        : "한 번 묻고 한 번 답해요. 회의로 바꾸면 뮤즈와 피클이 번갈아 답합니다."
+        ? "회의를 켜면 피클(루리) → 뮤즈(빨강이) → COM빨강이 3자 순환으로 답해요. 정한 턴 수만큼 돌고 마지막 턴에서 끝납니다."
+        : "한 번 묻고 한 번 답해요. 회의로 바꾸면 피클·뮤즈·COM빨강이 3자가 차례로 답합니다."
     );
     updateRoomPlaceholder();
   }
@@ -757,6 +757,7 @@
       source: "agent-room",
       meeting_turns: state.mode === "meeting" ? state.turns : 1,
     };
+    if (state.mode === "meeting") body.meeting_mode = "trio";
     if (state.mode === "single") body.target = $("room-target").value;
 
     button.disabled = true;
