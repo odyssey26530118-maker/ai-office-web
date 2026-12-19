@@ -71,6 +71,7 @@
     web: { key: "muse", name: "메타 뮤즈", avatar: "🎭" },
     "agent-room": { key: "muse", name: "메타 뮤즈", avatar: "🎭" },
     muse: { key: "muse", name: "메타 뮤즈", avatar: "🎭" },
+    muse2: { key: "muse2", name: "COM빨강이", avatar: "🔴" },
     pickle: { key: "pickle", name: "피클AI", avatar: "🥒" },
     antigravity: { key: "antigravity", name: "안티그래비티", avatar: "🛰️" },
     "claude-code": { key: "claude-code", name: "클로드 코드", avatar: "🧡" },
@@ -81,6 +82,7 @@
   /** 지시 대상 select의 짧은 이름 */
   const TARGET_LABEL = {
     muse: "뮤즈",
+    muse2: "COM빨강이",
     pickle: "피클",
     antigravity: "안티그래비티",
     "claude-code": "클로드 코드",
@@ -465,7 +467,7 @@
         id: item.id,
         message: message,
         target: target,
-        source: item.source || (target === "pickle" ? "pickle" : "web"),
+        source: item.source || (target === "pickle" ? "pickle" : target === "muse2" ? "muse2" : "web"),
         status: item.status || "pending",
         reply: item.reply || null,
         created_at: item.created_at,

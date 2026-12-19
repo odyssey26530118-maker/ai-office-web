@@ -7,6 +7,8 @@
   --pickle-bg: #e6fbf4;
   --muse-line: #c3b2ff;
   --muse-bg: #f0ebff;
+  --muse2-line: #ff8fa3;
+  --muse2-bg: #ffe9ee;
   --antigravity-line: #ffc670;
   --antigravity-bg: #fff4e2;
   --claude-line: #ffb59b;
@@ -399,6 +401,10 @@ button.ghost {
   overflow-wrap: anywhere;
 }
 
+.desk-item[data-source="muse2"] .a {
+  background: var(--muse2-bg);
+}
+
 .desk-item[data-source="pickle"] .a {
   background: var(--pickle-bg);
 }
@@ -504,6 +510,10 @@ button.ghost {
   background: var(--muse-line);
 }
 
+.dot.muse2 {
+  background: var(--muse2-line);
+}
+
 .dot.antigravity {
   background: var(--antigravity-line);
 }
@@ -599,6 +609,12 @@ button.ghost {
 .bubble-row.muse .bubble {
   background: var(--muse-bg);
   border-color: #d8ccff;
+  border-bottom-left-radius: 5px;
+}
+
+.bubble-row.muse2 .bubble {
+  background: var(--muse2-bg);
+  border-color: #ffc4d0;
   border-bottom-left-radius: 5px;
 }
 
